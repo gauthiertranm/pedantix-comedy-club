@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Santa's news : devine la page</title>
+<meta name="description" content="Devine la page Wikipédia « Comedy club » : toute la page est cachée, tape des mots pour la révéler. Un jeu façon Pedantix.">
+<meta name="theme-color" content="#fdfdfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Santa's news : devine la page">
+<meta property="og:description" content="Toute la page est cachée. Tape des mots pour la révéler, trouve le titre pour gagner.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23121212'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' font-family='Georgia,serif' font-weight='700' fill='%23fdfdfb'%3ES%3C/text%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&family=UnifrakturMaguntia&family=Libre+Franklin:wght@500;700&display=swap">
+<style>
+:root {
+  --paper: #fdfdfb;
+  --paper-2: #f2f1ec;
+  --ink: #121212;
+  --ink-soft: #5a5a5a;
+  --rule: #121212;
+  --rule-soft: #cfcfca;
+  --blank: #262626;
+  --hot: #d62f1f;
+  --warm: #e8891c;
+  --peek: #0dd5ff;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121212; --paper-2: #1c1c1a; --ink: #ecebe6; --ink-soft: #a5a49d;
+    --rule: #ecebe6; --rule-soft: #3b3b38; --blank: #d9d8d1; --warm: #ffb054; --peek: #0a7490;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121212; --paper-2: #1c1c1a; --ink: #ecebe6; --ink-soft: #a5a49d;
+  --rule: #ecebe6; --rule-soft: #3b3b38; --blank: #d9d8d1; --warm: #ffb054; --peek: #0a7490;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: "Libre Caslon Text", Georgia, "Times New Roman", serif;
+  line-height: 1.42;
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+  padding-top: max(10px, env(safe-area-inset-top, 0px));
+  padding-bottom: 0;
+}
+.paper { max-width: 1180px; margin: 0 auto; }
+.sans { font-family: "Libre Franklin", Helvetica, Arial, sans-serif; }
+
+/* Bandeau : devise à gauche, météo à droite, titre gothique au centre */
+.masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 12px; padding: 4px 0 8px; }
+.box { border: 1px solid var(--rule); padding: 5px 8px; font-family: "Libre Franklin", Helvetica, sans-serif; font-size: .68rem; line-height: 1.25; text-align: center; max-width: 150px; }
+.m-left { justify-self: start; } .m-right { justify-self: end; }
+.logo {
+  font-family: "UnifrakturMaguntia", "Old English Text MT", Georgia, serif; font-weight: 400;
+  font-size: clamp(2.3rem, 7.6vw, 5.2rem); line-height: 1.05; margin: 0; text-align: center; letter-spacing: 0; white-space: nowrap;
+}
+.dateline {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  border-top: 1px solid var(--rule); border-bottom: 3px double var(--rule);
+  padding: 5px 0; font-family: "Libre Franklin", Helvetica, sans-serif; font-size: .74rem;
+}
+.dateline nav { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .68rem; }
+
+/* Une : trois colonnes séparées par des filets fins */
+.front { display: grid; grid-template-columns: 1fr 2.1fr 1fr; gap: 0; padding-top: 14px; }
+.col { min-width: 0; padding: 0 16px; }
+.col.left { padding-left: 0; border-right: 1px solid var(--rule-soft); }
+.col.right { padding-right: 0; border-left: 1px solid var(--rule-soft); }
+.col.center { }
+@media (max-width: 860px) {
+  .front { grid-template-columns: 1fr; }
+  .col { padding: 0; border: 0 !important; }
+  .col.center { order: 1; } .col.left { order: 2; } .col.right { order: 3; }
+  .col.left, .col.right { border-top: 1px solid var(--rule-soft) !important; margin-top: 14px; padding-top: 14px; }
+}
+@media (max-width: 560px) {
+  .masthead { grid-template-columns: 1fr; justify-items: center; }
+  .m-left, .m-right { justify-self: center; }
+  .m-left .box, .m-right .box { max-width: none; }
+}
+
+.kicker { font-family: "Libre Franklin", Helvetica, sans-serif; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 8px; }
+.headline {
+  font-family: "Playfair Display", Georgia, serif; font-weight: 900;
+  font-size: clamp(2.6rem, 7.4vw, 5.6rem); line-height: 1.12;  margin: 0 0 16px; text-wrap: balance;
+}
+.hl { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 1.28rem; line-height: 1.12; margin: 0 0 6px; text-wrap: balance; }
+.hs { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-style: italic; font-size: 1rem; margin: 0 0 6px; }
+.story { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--rule-soft); }
+.story:last-child { border-bottom: 0; margin-bottom: 0; }
+.story p { margin: 0 0 .7em; font-size: .92rem; text-align: left; }
+.story ul { margin: 0 0 .5em; padding-left: 1.1em; font-size: .9rem; }
+.story li { margin-bottom: .4em; }
+.deck { font-size: 1.05rem; font-style: italic; margin: 0 0 10px; }
+.byline { font-family: "Libre Franklin", Helvetica, sans-serif; font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; margin: 0 0 10px; color: var(--ink-soft); }
+.lead-text { columns: 2; column-gap: 20px; column-rule: 1px solid var(--rule-soft); text-align: left; min-width: 0; }
+@media (max-width: 560px) { .lead-text { columns: 1; } }
+.lead-text p { margin: 0 0 .75em; font-size: .97rem; line-height: 1.45; }
+.lead-text p:first-child::first-letter { font-family: "Playfair Display", Georgia, serif; font-weight: 900; float: left; font-size: 3.1em; line-height: .82; padding: .04em .08em 0 0; }
+.deck { font-family: "Libre Caslon Text", Georgia, serif; font-size: 1.12rem; line-height: 1.3; font-style: normal; color: var(--ink-soft); margin: 0 0 8px; }
+.story .kicker { color: var(--hot); }
+.pull {
+  font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.3rem; line-height: 1.2;
+  border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 8px 0; margin: 4px 0 12px; text-align: center;
+}
+.story p.pull { font-size: 1.3rem; }
+.folio { display: flex; justify-content: space-between; font-family: "Libre Franklin", Helvetica, sans-serif; font-size: .68rem; border-top: 1px solid var(--rule); margin-top: 16px; padding: 6px 0 16px; color: var(--ink-soft); }
+
+/* Mots cachés */
+.w { white-space: nowrap; }
+.hid { color: transparent; background: var(--blank); border-radius: 1px; padding: 0 1px; user-select: none; cursor: pointer; }
+.hid.near { display: inline-block; color: color-mix(in srgb, var(--paper) calc(var(--p, .4) * 100%), var(--blank)); text-align: center; font-style: normal; }
+.hid.near.fresh { color: var(--warm); }
+.hid.peek { display: inline-block; color: var(--peek); text-align: center; font-weight: 700; }
+.got { color: inherit; animation: pop .5s ease; }
+.got.is-new { font-weight: 700; }
+@keyframes pop { from { background: var(--warm); color: var(--paper); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .got { animation: none; } .bar > span { transition: none; } }
+
+/* Barre de jeu collée en bas */
+.game { position: sticky; bottom: 0; background: var(--paper); border-top: 3px double var(--rule); padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); }
+.bar { height: 4px; background: var(--paper-2); border: 1px solid var(--rule); margin-bottom: 8px; overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0%; background: var(--ink); transition: width .5s ease; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.count { font-family: "Libre Franklin", Helvetica, sans-serif; font-variant-numeric: tabular-nums; font-weight: 700; font-size: .9rem; white-space: nowrap; }
+form { display: flex; gap: 8px; flex: 1; min-width: 160px; }
+input[type="text"] { flex: 1; min-width: 0; font: inherit; font-size: 1.05rem; padding: 8px 10px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 0; }
+input[type="text"]:focus-visible, button:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+button { font: inherit; font-weight: 700; padding: 8px 12px; border: 1px solid var(--rule); background: var(--ink); color: var(--paper); cursor: pointer; border-radius: 0; }
+button.ghost { background: transparent; color: var(--ink); }
+button:disabled, input:disabled { opacity: .5; cursor: default; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 28px; max-height: 64px; overflow-y: auto; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); }
+.chip b { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-weight: 400; }
+.chip.found { font-weight: 700; }
+.last { min-height: 1.3em; margin-top: 6px; font-size: .9rem; letter-spacing: 1px; }
+.meter { font-size: .8rem; margin-top: 2px; letter-spacing: 1px; }
+.legend { font-family: "Libre Franklin", Helvetica, sans-serif; font-size: .72rem; color: var(--ink-soft); margin-top: 4px; }
+.end { margin-top: 10px; border: 3px double var(--rule); padding: 12px; text-align: center; font-family: "Playfair Display", Georgia, serif; font-size: 1.8rem; }
+.end[hidden] { display: none; }
+.game.done .chips, .game.done .meter, .game.done .last, .game.done .legend, .game.done .row form { display: none; }
+.game.done .end { margin-top: 6px; padding: 8px; font-size: 1.4rem; }
+.end .to-gift { display: block; margin: 8px auto 0; font-size: .9rem; padding: 6px 12px; }
+
+/* Cadeau : apparaît en fin de page quand le titre est trouvé */
+.gift { border-top: 3px double var(--rule); margin-top: 18px; padding: 18px 0 8px; text-align: center; scroll-margin-bottom: 220px; }
+.gift[hidden] { display: none; }
+.gift-kicker { font-family: "Libre Franklin", Helvetica, sans-serif; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--hot); margin: 0 0 10px; }
+.gift-btn { font-family: "Playfair Display", Georgia, serif; font-size: 1.5rem; padding: 14px 26px; background: var(--hot); color: #fff; border: 3px double #fff; outline: 2px solid var(--hot); cursor: pointer; }
+.gift-btn:hover { filter: brightness(1.08); }
+.gift-btn[disabled] { display: none; }
+.gift-card { max-width: 560px; margin: 4px auto 0; border: 3px double var(--rule); padding: 20px 18px; background: var(--paper-2); animation: giftin .6s ease both; }
+.gift-card[hidden] { display: none; }
+.gift-card h3 { font-family: "Playfair Display", Georgia, serif; font-size: 2rem; line-height: 1.1; margin: 0 0 10px; }
+.gift-card p { font-size: 1.05rem; line-height: 1.5; margin: 0 0 12px; white-space: pre-line; }
+.gift-card a { display: inline-block; font-weight: 700; color: var(--ink); border: 2px solid var(--ink); padding: 8px 14px; text-decoration: none; }
+.gift-card a[hidden] { display: none; }
+.gift-card a:hover { background: var(--ink); color: var(--paper); }
+.bon { position: relative; max-width: 420px; margin: 16px auto 4px; padding: 14px 16px 12px; border: 2px dashed var(--ink); text-align: left; background: var(--paper); }
+.bon::before { content: "✂"; position: absolute; top: -.8em; left: 14px; padding: 0 4px; background: var(--paper-2); font-size: 1.1rem; }
+.bon h4 { font-family: "Playfair Display", Georgia, serif; font-size: 1.5rem; text-transform: uppercase; letter-spacing: .1em; text-align: center; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.bon dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 1rem; }
+.bon dt { font-family: "Libre Franklin", Helvetica, sans-serif; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; align-self: center; color: var(--ink-soft); }
+.bon dd { margin: 0; font-weight: 700; }
+.gift-card .spark { font-size: 1.6rem; letter-spacing: .3em; margin-bottom: 6px; }
+@keyframes giftin { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gift-card { animation: none; } }
+</style>
+</head>
+<body>
+<div class="paper">
+
+  <header class="masthead">
+    <div class="m-left"><div class="box" data-zone="tagline" data-show></div></div>
+    <h1 class="logo" data-zone="logo" data-show></h1>
+    <div class="m-right"><div class="box" data-zone="weather" data-show></div></div>
+  </header>
+  <div class="dateline">
+    <span data-zone="date" data-show></span>
+    <nav><span data-zone="nav1" data-show></span><span data-zone="nav2" data-show></span><span data-zone="nav3" data-show></span><span data-zone="nav4" data-show></span><span data-zone="nav5" data-show></span></nav>
+    <span data-zone="price" data-show></span>
+  </div>
+
+  <main class="front">
+    <aside class="col left">
+      <div class="story" data-zone="leftA"></div>
+      <div class="story" data-zone="leftC"></div>
+      <div class="story" data-zone="leftD"></div>
+      <div class="story" data-zone="leftB"></div>
+    </aside>
+
+    <section class="col center">
+      <p class="kicker" data-zone="kicker" data-show></p>
+      <h2 class="headline" data-zone="headline" data-title></h2>
+      <p class="byline sans" data-zone="byline" data-show></p>
+      <div class="lead-text" data-zone="leadText"></div>
+      <div class="story" data-zone="centerB" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--rule-soft);border-bottom:0"></div>
+      <div class="story" data-zone="centerC"></div>
+    </section>
+
+    <aside class="col right">
+      <div class="story" data-zone="rightA"></div>
+      <div class="story" data-zone="rightB"></div>
+    </aside>
+  </main>
+
+  <section class="gift" id="gift" hidden aria-live="polite">
+    <p class="gift-kicker" id="giftKicker"></p>
+    <button type="button" class="gift-btn" id="giftBtn"></button>
+    <div class="gift-card" id="giftCard" hidden>
+      <div class="spark" aria-hidden="true">✦ 🎁 ✦</div>
+      <h3 id="giftTitle"></h3>
+      <p id="giftMsg"></p>
+      <div class="bon" id="giftBon" hidden><h4 id="bonTitle"></h4><dl id="bonList"></dl></div>
+      <a id="giftLink" hidden target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </section>
+
+  <footer class="folio">
+    <span data-zone="folio1" data-show></span>
+    <span data-zone="folio2" data-show></span>
+  </footer>
+
+  <div class="game" role="region" aria-label="Jeu">
+    <div class="bar" aria-hidden="true"><span id="progress"></span></div>
+    <div class="row">
+      <span class="count" id="count" title="Mots trouvés / mots sur la page">0 / 0</span>
+      <span class="count" id="tries" title="Essais">0</span>
+      <form id="guessForm" autocomplete="off">
+        <input type="text" id="word" aria-label="Mot à tester" maxlength="40" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button type="submit" id="go" aria-label="Tester">→</button>
+      </form>
+      <button type="button" class="ghost" id="giveup" aria-label="Tout révéler">✕</button>
+    </div>
+    <div class="chips" id="chips" aria-live="polite"></div>
+    <div class="last" id="last" aria-live="polite"></div>
+    <div class="meter" id="meter" aria-hidden="true"></div>
+    <div class="legend" aria-hidden="true">Touche une boîte noire : longueur du mot. Un mot gris en est proche. Trouve le titre de la page Wikipédia : la page entière se révèle.</div>
+    <section class="end" id="end" hidden></section>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  // Toute la page est cachée. Un mot appartient à un lemme (clé calculée par un lemmatiseur léger :
+  // pluriels, féminins, conjugaisons régulières, plus une table des verbes irréguliers).
+  // Formes que le lemmatiseur rate : {lemme|forme} dans le texte.
+  // Proximité : chaque boîte cachée affiche le meilleur essai proche (orthographe ≥ 0,5, ou voisin de sens
+  // écrit à la main dans "voisins"). Victoire : tous les mots de la zone marquée data-title sont révélés.
+  // Mots de mise en page (devise, date, rubriques, signature…) : visibles dès le départ (attribut data-show, classe chrome).
+  // Autre texte : ?texte=fichier.json (mêmes clés que PAGE). Une valeur HTML peut contenir p, h3, ul, li.
+
+  // Date du jour, en français (ex. « Vendredi 25 décembre 2026 »).
+  var TODAY = (function () {
+    var d = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    return d.charAt(0).toUpperCase() + d.slice(1);
+  })();
+
+  var PAGE = {
+    // --- Mise en page : visible dès le départ (aucun mot du texte caché) ---
+    tagline: "Édition spéciale Noël",
+    weather: "❄ Neige en Laponie, rennes en approche ce soir",
+    date: TODAY,
+    nav1: "Cadeaux", nav2: "Sapins", nav3: "Contes", nav4: "Traîneaux", nav5: "Lettres",
+    price: "Gratuit · Sous le sapin",
+    logo: "Santa's news",
+    kicker: "À la une",
+    byline: "Par la rédaction · " + TODAY.replace(/^\S+ /, "") + " · 3 min de lecture",
+    folio1: "Joyeux Noël 🎄",
+    folio2: "Cahier cadeaux, 1",
+    // --- Cadeau : bouton en fin de page, visible une fois le titre trouvé. À personnaliser. ---
+    cadeau: {
+      surtitre: "Bravo, tu as trouvé le titre !",
+      bouton: "🎁 Ouvrir mon cadeau",
+      titre: "Joyeux Noël, Alix et Victor !",
+      message: "Si la page parlait du Speaker Comedy Club, à Lyon, ce n'est pas un hasard : votre cadeau, c'est une soirée là-bas, rien que pour vous deux.\nPréparez-vous à rire ! 🎤",
+      bon: {
+        titre: "Bon cadeau",
+        lignes: [["Pour", "Alix et Victor"], ["Quoi", "Une soirée comedy club"], ["Où", "Speaker Comedy Club, Lyon"]]
+      },
+      lien: null          // ou { texte: "Réserver", url: "https://…" }
+    },
+    // --- Page Wikipédia « Comedy club » : texte de fr.wikipedia.org, complété par les sections de en.wikipedia.org (traduites) ---
+    headline: "Comedy club",
+    leadText:
+      "<p>Un comedy club est un type d'établissement consacré à l'humour sur scène, que l'on trouve principalement aux États-Unis, et notamment à New York. Les comedy clubs sont généralement des établissements de type bar ou restaurant, similaires aux cafés-théâtres en France, disposant d'une scène et proposant une programmation de comiques de stand-up.</p>" +
+      "<p>Le terme désigne le plus souvent les établissements qui présentent des humoristes de stand-up, mais on peut aussi y voir d’autres formes de comédie : improvisateurs, imitateurs, magiciens et ventriloques.</p>" +
+      "<p>Certaines formes de comédie ont leurs propres salles, comme les théâtres d’improvisation, qui accueillent de l’improvisation ou des sketchs, et les variety clubs, qui programment aussi des artistes musicaux.</p>",
+    centerB:
+      "<p class=\"pull\">De nombreux humoristes américains ont commencé leur carrière et ont été révélés dans les comedy clubs, comme Jerry Seinfeld, Louis C.K., Bill Maher, Dave Chappelle, ou Ali Wong.</p>",
+    centerC:
+      "<p class=\"kicker chrome\">Rétrospective</p>" +
+      "<h3 class=\"hl\">Histoire</h3>" +
+      "<h4 class=\"hs\">Japon</h4>" +
+      "<p>Au XIXe siècle, les théâtres yose gagnent en popularité au Japon. Salles de variétés, les yose proposaient surtout de la musique, mais aussi des récits parlés et de la comédie. En février 1842, plusieurs interdictions, prises dans le cadre des réformes de Tenpō, entraînent la fermeture de presque tous les yose d’Edo. Ceux qui restent ouverts doivent limiter leurs spectacles aux arts traditionnels, comme des conférences sur le shinto ou le confucianisme. La popularité revient après la levée des interdictions, en décembre 1844.</p>" +
+      "<h4 class=\"hs\">États-Unis</h4>" +
+      "<p>The Improv ouvre en 1963 comme café dans le quartier de Hell's Kitchen, à New York. Il accueille son premier humoriste en 1964, cinq ans avant l’ouverture du Dangerfield's en 1969, mais ne devient un comedy club qu’après la fermeture du café, le soir. Au fil des ans, The Improv devient exclusivement un comedy club, avant sa fermeture en 1992.</p>" +
+      "<p>Le Dangerfield's a été construit dès l’origine comme comedy club, dans l’Upper East Side de Manhattan. Il ferme à cause de la pandémie en 2020, puis rouvre sous le nom de Rodney's Comedy Club.</p>",
+    rightA:
+      "<p class=\"kicker chrome\">Adresses</p>" +
+      "<p>Parmi les comedy clubs les plus célèbres, on peut citer le Gotham Comedy Club de New York, qui accueillait l'émission Live at Gotham de Comedy Central et qui {apparaître|apparait} dans le documentaire Comedian sur Jerry Seinfeld, le Catch a Rising Star de New York dans les années 1970 ou le Comedy Cellar.</p>",
+    rightB:
+      "<h3 class=\"hl\">Clubs notables</h3>" +
+      "<h4 class=\"hs\">Amérique du Nord</h4>" +
+      "<ul><li>The Comedy Store</li><li>Cobb's Comedy Club</li><li>Gotham Comedy Club</li><li>The Laugh Factory</li><li>The Improv</li><li>Yuk Yuk's</li><li>The Second City</li><li>The Groundlings</li></ul>" +
+      "<h4 class=\"hs\">Europe</h4>" +
+      "<ul><li>The Comedy Store, à Londres</li><li>The Stand Comedy Club, à Glasgow, Édimbourg et Newcastle</li><li>The Glee Club</li><li>Jongleurs</li></ul>" +
+      "<h4 class=\"hs\">Asie</h4>" +
+      "<ul><li>Off the Wall Comedy Empire, à Jérusalem</li><li>The TakeOut Comedy Club, à Hong Kong</li></ul>",
+    leftA:
+      "<p class=\"kicker chrome\">Reportage</p>" +
+      "<h3 class=\"hl\">Dans le monde</h3>" +
+      "<h4 class=\"hs\">En France</h4>" +
+      "<p>Il existe quelques exemples de ce type d’établissement en France, comme le Jamel Comedy Club à Paris, ou encore le Cannes Comedy Club, le Redline Comedy Club à Montpellier ou le Speaker Comedy Club à Lyon.</p>",
+    leftC:
+      "<p class=\"kicker chrome\">Chronique</p>" +
+      "<h3 class=\"hl\">Conception</h3>" +
+      "<p>Les comedy clubs tirent parti de leur espace pour répondre aux attentes de leur public et créer une expérience optimale. Quand un lieu compte plusieurs scènes, la « A Room » est généralement la plus grande et la meilleure salle, réservée aux artistes populaires, tandis que la « B Room » accueille des artistes locaux, moins connus.</p>",
+    leftD:
+      "<p class=\"kicker chrome\">Écrans</p>" +
+      "<h3 class=\"hl\">Culture populaire</h3>" +
+      "<p>Les comedy clubs servent souvent de cadre aux spectacles de stand-up télévisés, où les humoristes sont filmés dans des comedy clubs et des théâtres pendant leur prestation. Ces lieux comiques apparaissent aussi beaucoup dans la série Seinfeld, où un comedy club mis en scène est un endroit essentiel, où le personnage principal, Jerry Seinfeld, se produit et socialise.</p>",
+    leftB:
+      "<p class=\"kicker chrome\">Pour aller plus loin</p>" +
+      "<h3 class=\"hl\">Articles connexes</h3>" +
+      "<ul><li>Café-théâtre, type d'établissement comparable que l'on trouve en France</li>" +
+      "<li>The Second City, troupe-école de référence basée à Chicago</li>" +
+      "<li>Théâtre d’improvisation</li><li>Stand-up</li><li>Festival d’humour</li></ul>",
+    // Groupes de mots proches par le sens : un essai du même groupe qu'un mot caché grise sa boîte.
+    voisins: [
+      ["humour", "comique", "humoriste", "rire", "blague", "comedie", "sketch", "drole", "comedien"],
+      ["etablissement", "bar", "restaurant", "cafe", "salle", "lieu", "club", "cabaret", "boite"],
+      ["scene", "spectacle", "theatre", "emission", "programmation", "representation", "show"],
+      ["york", "manhattan", "paris", "chicago", "lyon", "montpellier", "cannes", "ville"],
+      ["etats", "unis", "amerique", "americain", "usa"],
+      ["carriere", "debut", "reussite", "celebre", "celebrite", "star", "vedette"],
+      ["documentaire", "film", "emission", "television", "serie", "chaine", "reportage"],
+      ["troupe", "ecole", "compagnie", "improvisation", "impro", "formation"],
+      ["france", "francais", "europe", "monde", "international"],
+      ["comparable", "similaire", "semblable", "equivalent", "pareil"],
+      ["improvisation", "improvisateur", "sketch", "impro", "spontane"],
+      ["magicien", "ventriloque", "imitateur", "illusionniste", "marionnette", "mime"],
+      ["interdiction", "reforme", "fermeture", "interdit", "censure", "fermer"],
+      ["pandemie", "covid", "crise", "epidemie", "confinement", "fermeture"],
+      ["japon", "tokyo", "edo", "osaka", "samourai", "geisha", "japonais"],
+      ["musique", "chanson", "concert", "chanteur", "musicien", "artiste"],
+      ["religion", "shinto", "confucianisme", "bouddhisme", "temple"],
+      ["siecle", "annee", "epoque", "decennie", "histoire"]
+    ]
+  };
+
+  // ---- Lemmatisation ----------------------------------------------------------------------
+  // 1) FORMS : table forme → lemme générée par build-lex.js (données spaCy / lookups fr, ~217 000 formes),
+  //    réduite aux lemmes présents dans le texte. Couvre conjugaisons, féminins, pluriels, verbes irréguliers.
+  // 2) IRREG : verbes très irréguliers et déterminants, vérifiés à la main.
+  // 3) stem() : repli pour toute forme inconnue (suffixes réguliers). Un lemme et ses formes partagent la même clé.
+  /*FORMS-BEGIN*/var FORMS = {"accueilli":"accueillir","accueillie":"accueillir","accueillies":"accueillir","accueillimes":"accueillir","accueillis":"accueillir","accueillisse":"accueillir","accueillissent":"accueillir","accueillisses":"accueillir","accueillissiez":"accueillir","accueillissions":"accueillir","accueillit":"accueillir","accueillites":"accueillir","adressa":"adresser","adressai":"adresser","adressames":"adresser","adressas":"adresser","adressasse":"adresser","adressasses":"adresser","adressassions":"adresser","adressat":"adresser","adressates":"adresser","adresserent":"adresser","adresseriez":"adresser","adresserions":"adresser","alla":"aller","allai":"aller","allaita":"allaiter","allaitai":"allaiter","allaitames":"allaiter","allaitante":"allaitant","allaitantes":"allaitant","allaitants":"allaitant","allaitas":"allaiter","allaitasse":"allaiter","allaitasses":"allaiter","allaitassions":"allaiter","allaitat":"allaiter","allaitates":"allaiter","allaiterent":"allaiter","allaiteriez":"allaiter","allaiterions":"allaiter","allames":"aller","allas":"aller","allasse":"aller","allasses":"aller","allassions":"aller","allat":"aller","allates":"aller","alle":"aller","ans":"an","ap":"apres","apparais":"apparaitre","apparaissaient":"apparaitre","apparaissais":"apparaitre","apparaissait":"apparaitre","apparaissant":"apparaitre","apparaisse":"apparaitre","apparaissent":"apparaitre","apparaisses":"apparaitre","apparaissez":"apparaitre","apparaissiez":"apparaitre","apparaissions":"apparaitre","apparaissons":"apparaitre","apparait":"apparaitre","apparaitra":"apparaitre","apparaitrai":"apparaitre","apparaitras":"apparaitre","apparaitront":"apparaitre","apparenta":"apparenter","apparentai":"apparenter","apparentames":"apparenter","apparentas":"apparenter","apparentasse":"apparenter","apparentasses":"apparenter","apparentassions":"apparenter","apparentat":"apparenter","apparentates":"apparenter","apparenterent":"apparenter","apparenteriez":"apparenter","apparenterions":"apparenter","apparu":"apparaitre","apparue":"apparaitre","apparues":"apparaitre","apparumes":"apparaitre","apparurent":"apparaitre","apparus":"apparaitre","apparusse":"apparaitre","apparussent":"apparaitre","apparusses":"apparaitre","apparussiez":"apparaitre","apparussions":"apparaitre","apparut":"apparaitre","apparutes":"apparaitre","approcha":"approcher","approchai":"approcher","approchames":"approcher","approchas":"approcher","approchasse":"approcher","approchasses":"approcher","approchassions":"approcher","approchat":"approcher","approchates":"approcher","attenta":"attenter","attentai":"attenter","attentames":"attenter","attentas":"attenter","attentasse":"attenter","attentasses":"attenter","attentassions":"attenter","attentat":"attenter","attentates":"attenter","attenterent":"attenter","attenteriez":"attenter","attenterions":"attenter","attira":"attirer","attirai":"attirer","attirames":"attirer","attirante":"attirant","attirantes":"attirant","attirants":"attirant","attiras":"attirer","attirasse":"attirer","attirasses":"attirer","attirassions":"attirer","attirat":"attirer","attirates":"attirer","attirerent":"attirer","attireriez":"attirer","attirerions":"attirer","basa":"baser","basai":"baser","basames":"baser","basas":"baser","basasse":"baser","basasses":"baser","basassions":"baser","basat":"baser","basates":"baser","base":"baser","cadeaux":"cadeau","cadra":"cadrer","cadrai":"cadrer","cadrames":"cadrer","cadras":"cadrer","cadrasse":"cadrer","cadrasses":"cadrer","cadrassions":"cadrer","cadrat":"cadrer","cadrates":"cadrer","cafes":"cafe","cannai":"canner","cannames":"canner","cannas":"canner","cannasse":"canner","cannasses":"canner","cannassions":"canner","cannat":"canner","cannates":"canner","causa":"causer","causai":"causer","causames":"causer","causante":"causant","causantes":"causant","causants":"causant","causas":"causer","causasse":"causer","causasses":"causer","causassions":"causer","causat":"causer","causates":"causer","causerent":"causer","causeriez":"causer","causerions":"causer","celebra":"celebrer","celebrai":"celebrer","celebrames":"celebrer","celebras":"celebrer","celebrasse":"celebrer","celebrasses":"celebrer","celebrassions":"celebrer","celebrat":"celebrer","celebrates":"celebrer","celle":"celui","celles":"celui","ceux":"celui","cita":"citer","citai":"citer","citames":"citer","citas":"citer","citasse":"citer","citasses":"citer","citassions":"citer","citat":"citer","citates":"citer","cite":"citer","commenca":"commencer","commencai":"commencer","commencames":"commencer","commencas":"commencer","commencasse":"commencer","commencasses":"commencer","commencassions":"commencer","commencat":"commencer","commencates":"commencer","compta":"compter","comptai":"compter","comptames":"compter","comptas":"compter","comptasse":"compter","comptasses":"compter","comptassions":"compter","comptat":"compter","comptates":"compter","conceptions":"conception","consacra":"consacrer","consacrai":"consacrer","consacrames":"consacrer","consacras":"consacrer","consacrasse":"consacrer","consacrasses":"consacrer","consacrassions":"consacrer","consacrat":"consacrer","consacrates":"consacrer","construira":"construire","construirai":"construire","construiras":"construire","construiront":"construire","construisaient":"construire","construisais":"construire","construisait":"construire","construisant":"construire","construis":"construire","construise":"construire","construisent":"construire","construises":"construire","construisez":"construire","construisiez":"construire","construisimes":"construire","construisions":"construire","construisirent":"construire","construisis":"construire","construisisse":"construire","construisissent":"construire","construisisses":"construire","construisissiez":"construire","construisissions":"construire","construisit":"construire","construisites":"construire","construisons":"construire","construit":"construire","construite":"construire","construites":"construire","construits":"construire","conta":"conter","contai":"conter","contames":"conter","contas":"conter","contasse":"conter","contasses":"conter","contassions":"conter","contat":"conter","contates":"conter","contenta":"contenter","contentai":"contenter","contentames":"contenter","contentas":"contenter","contentasse":"contenter","contentasses":"contenter","contentassions":"contenter","contentat":"contenter","contentates":"contenter","contenterent":"contenter","contenteriez":"contenter","contenterions":"contenter","crea":"creer","creai":"creer","creames":"creer","creas":"creer","creasse":"creer","creasses":"creer","creassions":"creer","creat":"creer","creates":"creer","cree":"creer","des":"de","designa":"designer","designai":"designer","designames":"designer","designas":"designer","designasse":"designer","designasses":"designer","designassions":"designer","designat":"designer","designates":"designer","desira":"desirer","desirai":"desirer","desirames":"desirer","desirante":"desirant","desiras":"desirer","desirasse":"desirer","desirasses":"desirer","desirassions":"desirer","desirat":"desirer","desirates":"desirer","desirerent":"desirer","desireriez":"desirer","desirerions":"desirer","devaient":"devoir","devais":"devoir","devenu":"devenir","devenue":"devenir","devenues":"devenir","devenus":"devenir","deviendra":"devenir","deviendrai":"devenir","deviendraient":"devenir","deviendrais":"devenir","deviendrait":"devenir","deviendras":"devenir","deviendrez":"devenir","deviendriez":"devenir","deviendrions":"devenir","deviendrons":"devenir","deviendront":"devenir","devienne":"devenir","deviennent":"devenir","deviennes":"devenir","deviens":"devenir","devient":"devenir","deviez":"devoir","devinmes":"devenir","devinrent":"devenir","devinsse":"devenir","devinssent":"devenir","devinsses":"devenir","devinssiez":"devenir","devinssions":"devenir","devint":"devenir","devintes":"devenir","devions":"devoir","devrai":"devoir","devraient":"devoir","devrais":"devoir","devrait":"devoir","devras":"devoir","devrez":"devoir","devriez":"devoir","devrions":"devoir","devrons":"devoir","devront":"devoir","disposa":"disposer","disposai":"disposer","disposames":"disposer","disposas":"disposer","disposasse":"disposer","disposasses":"disposer","disposassions":"disposer","disposat":"disposer","disposates":"disposer","disposerent":"disposer","disposeriez":"disposer","disposerions":"disposer","editions":"edition","emissions":"emission","empesa":"empeser","empesai":"empeser","empesames":"empeser","empesas":"empeser","empesasse":"empeser","empesasses":"empeser","empesassions":"empeser","empesat":"empeser","empesates":"empeser","empeserent":"empeser","empeseriez":"empeser","empeserions":"empeser","empira":"empirer","empirai":"empirer","empirames":"empirer","empiras":"empirer","empirasse":"empirer","empirasses":"empirer","empirassions":"empirer","empirat":"empirer","empirates":"empirer","empirerent":"empirer","empireriez":"empirer","empirerions":"empirer","entraina":"entrainer","entrainai":"entrainer","entrainames":"entrainer","entrainas":"entrainer","entrainasse":"entrainer","entrainasses":"entrainer","entrainassions":"entrainer","entrainat":"entrainer","entrainates":"entrainer","espaca":"espacer","essentielle":"essentiel","essentielles":"essentiel","etres":"etre","ets":"etablissement","ex":"exemple","exista":"exister","existai":"exister","existames":"exister","existas":"exister","existasse":"exister","existasses":"exister","existassions":"exister","existates":"exister","existat":"exister","ferma":"fermer","fermai":"fermer","fermames":"fermer","fermas":"fermer","fermasse":"fermer","fermasses":"fermer","fermassions":"fermer","fermates":"fermer","fermat":"fermer","fila":"filer","filai":"filer","filames":"filer","filas":"filer","filassions":"filer","filates":"filer","filat":"filer","filma":"filmer","filmai":"filmer","filmames":"filmer","filmas":"filmer","filmasse":"filmer","filmasses":"filmer","filmassions":"filmer","filmates":"filmer","filmat":"filmer","filment":"filmer","forma":"former","formai":"former","formames":"former","formas":"former","formasse":"former","formasses":"former","formassions":"former","formates":"former","format":"former","forment":"former","franche":"franc","franches":"franc","franque":"franc","franques":"franc","gagna":"gagner","gagnai":"gagner","gagnames":"gagner","gagnas":"gagner","gagnasse":"gagner","gagnasses":"gagner","gagnassions":"gagner","gagnates":"gagner","gagnat":"gagner","grandie":"grandir","grandies":"grandir","grandi":"grandir","grandimes":"grandir","grandira":"grandir","grandirai":"grandir","grandiras":"grandir","grandiront":"grandir","grandis":"grandir","grandissaient":"grandir","grandissais":"grandir","grandissait":"grandir","grandisse":"grandir","grandissent":"grandir","grandisses":"grandir","grandissez":"grandir","grandissiez":"grandir","grandissions":"grandir","grandissons":"grandir","grandites":"grandir","grandit":"grandir","imitatrice":"imitateur","improvisations":"improvisation","interdictions":"interdiction","japons":"japon","jongleuse":"jongleur","jongleuses":"jongleur","levai":"lever","leva":"lever","levames":"lever","levas":"lever","levasse":"lever","levasses":"lever","levassions":"lever","levates":"lever","levat":"lever","leve":"lever","limitai":"limiter","limita":"limiter","limitames":"limiter","limitas":"limiter","limitasse":"limiter","limitasses":"limiter","limitassions":"limiter","limitates":"limiter","limitat":"limiter","magicienne":"magicien","magiciennes":"magicien","minai":"miner","minames":"miner","mina":"miner","minas":"miner","minasse":"miner","minasses":"miner","minassions":"miner","minates":"miner","minat":"miner","mine":"miner","misai":"miser","misames":"miser","misa":"miser","misas":"miser","misasse":"miser","misasses":"miser","misassions":"miser","misates":"miser","misat":"miser","mise":"miser","mondai":"monder","mondames":"monder","monda":"monder","mondas":"monder","mondasse":"monder","mondasses":"monder","mondassions":"monder","mondates":"monder","mondat":"monder","neigea":"neiger","neigeat":"neiger","nordie":"nordir","nordies":"nordir","nordimes":"nordir","nordi":"nordir","nordirai":"nordir","nordira":"nordir","nordiras":"nordir","nordiront":"nordir","nordis":"nordir","nordissaient":"nordir","nordissais":"nordir","nordissait":"nordir","nordissant":"nordir","nordisse":"nordir","nordissent":"nordir","nordisses":"nordir","nordissez":"nordir","nordissiez":"nordir","nordissions":"nordir","nordissons":"nordir","nordites":"nordir","nordit":"nordir","ouvrai":"ouvrer","ouvrames":"ouvrer","ouvra":"ouvrer","ouvras":"ouvrer","ouvrasse":"ouvrer","ouvrasses":"ouvrer","ouvrassions":"ouvrer","ouvrates":"ouvrer","ouvrat":"ouvrer","ouvrimes":"ouvrir","ouvrirai":"ouvrir","ouvrira":"ouvrir","ouvriras":"ouvrir","ouvriront":"ouvrir","ouvris":"ouvrir","ouvrissent":"ouvrir","ouvrisse":"ouvrir","ouvrisses":"ouvrir","ouvrissiez":"ouvrir","ouvrissions":"ouvrir","ouvrites":"ouvrir","ouvrit":"ouvrir","parai":"parer","parames":"parer","para":"parer","paras":"parer","parasse":"parer","parasses":"parer","parassions":"parer","parates":"parer","parat":"parer","pare":"parer","pariai":"parier","pariames":"parier","parias":"parier","pariasse":"parier","pariasses":"parier","pariassions":"parier","pariates":"parier","pariat":"parier","parlai":"parler","parlames":"parler","parla":"parler","parlas":"parler","parlasse":"parler","parlasses":"parler","parlassions":"parler","parlates":"parler","parlat":"parler","pourrions":"pouvoir","pouvant":"pouvoir","pouviez":"pouvoir","pouvions":"pouvoir","presentai":"presenter","presentames":"presenter","presenta":"presenter","presentas":"presenter","presentasse":"presenter","presentasses":"presenter","presentassions":"presenter","presentates":"presenter","presentat":"presenter","presenterent":"presenter","presenteriez":"presenter","presenterions":"presenter","pressai":"presser","pressames":"presser","pressante":"pressant","pressantes":"pressant","pressants":"pressant","pressa":"presser","pressas":"presser","pressasse":"presser","pressasses":"presser","pressassions":"presser","pressates":"presser","pressat":"presser","presserent":"presser","presseriez":"presser","presserions":"presser","prestations":"prestation","priai":"prier","priames":"prier","pria":"prier","prias":"prier","priasse":"prier","priasses":"prier","priassions":"prier","priates":"prier","priat":"prier","prie":"prier","prisai":"priser","prisames":"priser","prisa":"priser","prisas":"priser","prisasse":"priser","prisasses":"priser","prisassions":"priser","prisates":"priser","prisat":"priser","priserent":"priser","priseriez":"priser","priserions":"priser","programmai":"programmer","programmames":"programmer","programma":"programmer","programmas":"programmer","programmasse":"programmer","programmasses":"programmer","programmassions":"programmer","programmates":"programmer","programmations":"programmation","programmat":"programmer","programment":"programmer","proposai":"proposer","proposames":"proposer","proposa":"proposer","proposas":"proposer","proposasse":"proposer","proposasses":"proposer","proposassions":"proposer","proposates":"proposer","proposat":"proposer","proposerent":"proposer","proposeriez":"proposer","proposerions":"proposer","publique":"public","publiques":"public","puissante":"puissant","puissantes":"puissant","puissants":"puissant","qu":"que","recitai":"reciter","recitames":"reciter","recita":"reciter","recitas":"reciter","recitasse":"reciter","recitasses":"reciter","recitassions":"reciter","recitates":"reciter","recitat":"reciter","redactions":"redaction","reformai":"reformer","reformames":"reformer","reforma":"reformer","reformas":"reformer","reformasse":"reformer","reformasses":"reformer","reformassions":"reformer","reformates":"reformer","reformat":"reformer","reforment":"reformer","repondaient":"repondre","repondais":"repondre","repondait":"repondre","repondent":"repondre","reponde":"repondre","repondes":"repondre","repondez":"repondre","repondiez":"repondre","repondimes":"repondre","repondions":"repondre","repondirent":"repondre","repondis":"repondre","repondissent":"repondre","repondisse":"repondre","repondisses":"repondre","repondissiez":"repondre","repondissions":"repondre","repondites":"repondre","repondit":"repondre","repondons":"repondre","repondrai":"repondre","repondra":"repondre","repondras":"repondre","repond":"repondre","repondront":"repondre","reponds":"repondre","repondue":"repondre","repondues":"repondre","repondu":"repondre","repondus":"repondre","reservai":"reserver","reservames":"reserver","reserva":"reserver","reservas":"reserver","reservasse":"reserver","reservasses":"reserver","reservassions":"reserver","reservates":"reserver","reservat":"reserver","restai":"rester","restames":"rester","resta":"rester","restas":"rester","restasse":"rester","restasses":"rester","restassions":"rester","restates":"rester","restat":"rester","restaurai":"restaurer","restaurames":"restaurer","restaura":"restaurer","restauras":"restaurer","restaurasse":"restaurer","restaurasses":"restaurer","restaurassions":"restaurer","restaurates":"restaurer","restaurat":"restaurer","restaus":"restaurant","restos":"restaurant","revelai":"reveler","revelames":"reveler","revela":"reveler","revelas":"reveler","revelasse":"reveler","revelasses":"reveler","revelassions":"reveler","revelates":"reveler","revelat":"reveler","revisai":"reviser","revisames":"reviser","revisa":"reviser","revisas":"reviser","revisasse":"reviser","revisasses":"reviser","revisassions":"reviser","revisates":"reviser","revisat":"reviser","reviserent":"reviser","reviseriez":"reviser","reviserions":"reviser","rouverte":"rouvrir","rouvertes":"rouvrir","rouvert":"rouvrir","rouverts":"rouvrir","rouvrimes":"rouvrir","rouvrirai":"rouvrir","rouvrira":"rouvrir","rouvriras":"rouvrir","rouvriront":"rouvrir","rouvris":"rouvrir","rouvrissent":"rouvrir","rouvrisse":"rouvrir","rouvrisses":"rouvrir","rouvrissiez":"rouvrir","rouvrissions":"rouvrir","rouvrites":"rouvrir","rouvrit":"rouvrir","secondai":"seconder","secondames":"seconder","seconda":"seconder","secondas":"seconder","secondasse":"seconder","secondasses":"seconder","secondassions":"seconder","secondates":"seconder","secondat":"seconder","sers":"servir","sert":"servir","servie":"servir","servies":"servir","servimes":"servir","servirai":"servir","servira":"servir","serviras":"servir","serviront":"servir","servi":"servir","servissent":"servir","servis":"servir","servisse":"servir","servisses":"servir","servissiez":"servir","servissions":"servir","servites":"servir","servit":"servir","socialisante":"socialisant","socialisantes":"socialisant","socialisants":"socialisant","sous":"sou","speakerine":"speaker","speakerines":"speaker","sure":"sur","suries":"surir","surie":"surir","surimes":"surir","surirai":"surir","suriras":"surir","surira":"surir","suriront":"surir","surissaient":"surir","surissais":"surir","surissait":"surir","surissant":"surir","surissent":"surir","surisses":"surir","surisse":"surir","surissez":"surir","surissiez":"surir","surissions":"surir","surissons":"surir","suris":"surir","suri":"surir","surites":"surir","surit":"surir","televisai":"televiser","televisames":"televiser","televisasses":"televiser","televisasse":"televiser","televisassions":"televiser","televisas":"televiser","televisa":"televiser","televisates":"televiser","televisat":"televiser","televiserent":"televiser","televiseriez":"televiser","televiserions":"televiser","tirai":"tirer","tirames":"tirer","tirasses":"tirer","tirassions":"tirer","tiras":"tirer","tirates":"tirer","tira":"tirer","tirat":"tirer","traditionnelles":"traditionnel","traditionnelle":"traditionnel","traineaux":"traineau","trouvai":"trouver","trouvames":"trouver","trouvasses":"trouver","trouvasse":"trouver","trouvassions":"trouver","trouvas":"trouver","trouvates":"trouver","trouva":"trouver","trouvat":"trouver","typai":"typer","typames":"typer","typasses":"typer","typasse":"typer","typassions":"typer","typas":"typer","typates":"typer","typat":"typer","typa":"typer","type":"typer","unes":"un","unies":"unir","unie":"unir","unimes":"unir","unirai":"unir","uniras":"unir","unira":"unir","uniront":"unir","unissaient":"unir","unissais":"unir","unissait":"unir","unissant":"unir","unissent":"unir","unisses":"unir","unisse":"unir","unissez":"unir","unissiez":"unir","unissions":"unir","unissons":"unir","unis":"unir","unites":"unir","unit":"unir","uns":"un","voyaient":"voir","voyais":"voir","voyiez":"voir","voyions":"voir"};/*FORMS-END*/
+  /*LEMMA-BEGIN*/
+  var NOSTRIP = { dans: 1, plus: 1, pas: 1, sous: 1, mais: 1, fois: 1, tres: 1, tous: 1, vers: 1, lors: 1, alors: 1, apres: 1, avant: 1, sans: 1, hors: 1, jamais: 1, souvent: 1, parfois: 1, aussi: 1, puis: 1 };
+  var IRREG_SRC = {
+    etre: "etre suis es est sommes etes sont etais etait etions etiez etaient fus fut furent ete serai seras sera serons serez seront serais serait serions seriez seraient soit soient sois soyons soyez etant",
+    avoir: "avoir ai as a avons avez ont avais avait avions aviez avaient eu eut eus aura auras aurai aurons aurez auront aurais aurait aurions auriez auraient aie ait aient ayant",
+    aller: "aller vais vas va allons allez vont allais allait allions alliez allaient irai iras ira irons irez iront irais irait irions iriez iraient aille ailles aillent",
+    faire: "faire fais fait faisons faites font faisais faisait faisaient fera feras ferai feront ferait feraient fasse fassent faisant",
+    pouvoir: "pouvoir peux peut pouvons pouvez peuvent pouvais pouvait pouvaient pourrai pourras pourra pourrons pourrez pourront pourrais pourrait pourriez pourraient puisse puissent",
+    vouloir: "vouloir veux veut voulons voulez veulent voulais voulait voudrai voudra voudrait voudrais voulu veuille veuillent",
+    savoir: "savoir sais sait savons savez savent savais savait saura sauras saurez sauront saurait",
+    dire: "dire dis dit disons dites disent disais disait dira diras direz diront dirait diriez diraient dise",
+    voir: "voir vois voit voyons voyez voient voyait verra verrez verront verrait vu",
+    venir: "venir viens vient venons venez viennent venait viendra viendrait venu vienne viennent",
+    prendre: "prendre prends prend prenons prenez prennent prenait prendra pris",
+    devoir: "devoir dois doit devons devez doivent devait devra",
+    falloir: "falloir faut fallait faudra faudrait",
+    connaitre: "connaitre connais connait connaissons connaissez connaissent connaissait connu",
+    le: "le la les", un: "un une", son: "son sa ses", mon: "mon ma mes", ton: "ton ta tes", notre: "notre nos", votre: "votre vos",
+    leur: "leur leurs", ce: "ce cet cette ces", il: "il ils", elle: "elle elles", quel: "quel quelle quels quelles",
+    tout: "tout toute tous toutes", ancien: "ancien ancienne anciens anciennes", beau: "beau belle beaux belles bel",
+    nouveau: "nouveau nouvelle nouveaux nouvelles nouvel", vieux: "vieux vieille vieil vieilles", fou: "fou folle fous folles"
+  };
+  var IRREG = {};
+  Object.keys(IRREG_SRC).forEach(function (l) { IRREG_SRC[l].split(" ").forEach(function (f) { IRREG[f] = l; }); });
+  var SUF = ["eraient", "assent", "assiez", "eront", "erons", "erais", "erait", "erez", "eras", "erai", "aient", "ions", "iez", "ais", "ait", "ant", "ent", "ons", "era", "ez", "er", "ir", "ees", "es", "ee", "e", "s", "x"];
+  var ACCENTED = { "à": 1, "où": 1, "là": 1 };
+
+  function norm(s) {
+    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+
+  function stem(n) {
+    if (n.length <= 3) return n;
+    if (n.length === 4) return (/[sx]$/.test(n) && !NOSTRIP[n]) ? n.slice(0, -1) : n;
+    if (n.length > 5 && /aux$/.test(n)) return n.slice(0, -2) + "l";
+    for (var pass = 0; pass < 2; pass++) {
+      var before = n;
+      for (var i = 0; i < SUF.length; i++) {
+        var f = SUF[i];
+        if (n.length - f.length >= 3 && n.slice(-f.length) === f) {
+          if (f === "ent" && /ment$/.test(n)) continue;
+          n = n.slice(0, -f.length);
+          break;
+        }
+      }
+      if (n === before) break;
+    }
+    return n;
+  }
+
+  var LEX = {};
+  function lemmaFor(surface) {
+    var low = surface.toLowerCase();
+    if (ACCENTED[low]) return low;
+    var n = norm(surface);
+    if (LEX[n]) return LEX[n];
+    return stem(IRREG[n] || FORMS[n] || n);
+  }
+  /*LEMMA-END*/
+
+  var ELISION = /^(qu|[ldjnsmtc])['’]([\p{L}\p{N}].*)$/iu;
+  var POSSESSIVE = /^(.{2,})['’]s$/iu;
+  var TOKEN = /([\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)?)/u;
+
+  // Ce que tape le joueur : "l'on" ou "d'une" comptent comme "on" et "une".
+  function guessLemma(raw) {
+    var t = raw.trim(), m = t.match(ELISION);
+    if (m) t = m[2];
+    return lemmaFor(t);
+  }
+
+  function similarity(a, b) {
+    if (!a || !b) return 0;
+    var prev = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var cur = [i];
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return 1 - prev[b.length] / Math.max(a.length, b.length);
+  }
+
+  var VOIS = {};
+  var spans = [];
+  var inTitle = false;
+  var state = { hidden: 0, found: 0, tries: 0, over: false, won: false, seen: {}, byLemma: {}, left: {}, lemmas: [], titleLemmas: [], history: [] };
+  var NEAR_MIN = 0.5, NEIGHBOUR = 0.75;
+
+  function makeSpan(parent, surface, lem, tied) {
+    var span = document.createElement("span");
+    span.className = "w hid";
+    span.textContent = surface;
+    span.dataset.lemma = lem;
+    span.dataset.orig = surface;
+    span.score = 0;
+    if (tied) span.dataset.tied = "1";
+    else if (inTitle) span.dataset.title = "1";
+    parent.appendChild(span);
+    spans.push(span);
+    return span;
+  }
+
+  function addWord(parent, surface, lemma) {
+    var lem = lemma ? lemmaFor(lemma) : lemmaFor(surface);
+    makeSpan(parent, surface, lem, false);
+    if (inTitle && state.titleLemmas.indexOf(lem) < 0) state.titleLemmas.push(lem);
+    state.hidden++;
+    if (!state.byLemma[lem]) state.lemmas.push(lem);
+    state.byLemma[lem] = (state.byLemma[lem] || 0) + 1;
+    state.left[lem] = (state.left[lem] || 0) + 1;
+  }
+
+  // Un token = un mot, ou "l'on" (élision cachée, non comptée), ou "Hell's" (génitif visible).
+  function addToken(parent, tok) {
+    var m = tok.match(ELISION), p;
+    if (m) {
+      makeSpan(parent, tok.slice(0, tok.length - m[2].length), lemmaFor(m[2]), true);
+      addWord(parent, m[2], null);
+    } else if ((p = tok.match(POSSESSIVE)) && !/^(aujourd)$/i.test(p[1])) {
+      addWord(parent, p[1], null);
+      parent.appendChild(document.createTextNode(tok.slice(p[1].length)));
+    } else {
+      addWord(parent, tok, null);
+    }
+  }
+
+  function addPlain(parent, text) {
+    text.split(TOKEN).forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2 === 1) addToken(parent, part);
+      else parent.appendChild(document.createTextNode(part));
+    });
+  }
+
+  function renderText(parent, text) {
+    var re = /\{([^|}]+)\|([^}]+)\}/g, m, last = 0;
+    while ((m = re.exec(text))) {
+      addPlain(parent, text.slice(last, m.index));
+      addWord(parent, m[2], m[1]);
+      last = re.lastIndex;
+    }
+    addPlain(parent, text.slice(last));
+  }
+
+  // HTML récursif : p, h3, ul, li… ; seul le texte est caché.
+  function renderNode(parent, node) {
+    if (node.nodeType === 1) {
+      var clone = document.createElement(node.tagName.toLowerCase());
+      if (node.className) clone.className = node.className;
+      if (/\bchrome\b/.test(node.className)) clone.textContent = node.textContent;   // mot de mise en page : visible
+      else Array.prototype.forEach.call(node.childNodes, function (c) { renderNode(clone, c); });
+      parent.appendChild(clone);
+    } else if (node.nodeType === 3) {
+      renderText(parent, node.textContent);
+    }
+  }
+
+  function build(page) {
+    PAGE = page;
+    (PAGE.voisins || []).forEach(function (group) {
+      group.forEach(function (w) {
+        var k = lemmaFor(w);
+        (VOIS[k] = VOIS[k] || {});
+        group.forEach(function (o) { VOIS[k][lemmaFor(o)] = 1; });
+      });
+    });
+    // Tags {lemme|forme} : la forme pointe vers le lemme.
+    Object.keys(PAGE).forEach(function (k) {
+      if (k === "voisins" || typeof PAGE[k] !== "string") return;
+      var re = /\{([^|}]+)\|([^}]+)\}/g, m;
+      while ((m = re.exec(PAGE[k]))) LEX[norm(m[2])] = lemmaFor(m[1]);
+    });
+    document.querySelectorAll("[data-zone]").forEach(function (el) {
+      var v = PAGE[el.dataset.zone];
+      if (typeof v !== "string") return;
+      inTitle = el.hasAttribute("data-title");
+      if (el.hasAttribute("data-show")) {
+        el.textContent = v;   // mise en page : visible dès le départ
+      } else if (v.charAt(0) === "<") {
+        var wrap = document.createElement("div");
+        wrap.innerHTML = v;
+        Array.prototype.forEach.call(wrap.childNodes, function (c) { renderNode(el, c); });
+      } else {
+        renderText(el, v);
+      }
+      inTitle = false;
+    });
+    render();
+  }
+
+  function render() {
+    document.getElementById("count").textContent = state.found + " / " + state.hidden;
+    document.getElementById("tries").textContent = state.tries;
+    var pct = state.hidden ? Math.round((state.found / state.hidden) * 100) : 0;
+    document.getElementById("progress").style.width = pct + "%";
+    var g = 0, o = 0, r = 0;
+    spans.forEach(function (s) {
+      if (s.dataset.tied) return;
+      if (!s.classList.contains("hid")) g++; else if (s.score > 0) o++; else r++;
+    });
+    var tot = g + o + r || 1, G = Math.round(g / tot * 10), O = Math.round(o / tot * 10);
+    document.getElementById("meter").textContent = "🟩".repeat(G) + "🟧".repeat(Math.min(O, 10 - G)) + "🟥".repeat(Math.max(0, 10 - G - O));
+  }
+
+  function restoreBox(s) {
+    s.classList.remove("peek");
+    s.textContent = s.score > 0 ? s.guess : s.dataset.orig;
+    if (!(s.score > 0)) { s.style.minWidth = ""; s.style.display = ""; }
+  }
+
+  function revealLemma(lem) {
+    var count = 0;
+    spans.forEach(function (s) {
+      if (s.dataset.lemma === lem && s.classList.contains("hid")) {
+        s.classList.remove("hid", "near", "fresh", "peek");
+        s.style.minWidth = ""; s.style.display = ""; s.style.removeProperty("--p");
+        s.textContent = s.dataset.orig;
+        s.classList.add("got", "is-new");
+        if (!s.dataset.tied) count++;
+      }
+    });
+    return count;
+  }
+
+  // Similarité 0..1 entre l'essai et un lemme caché : voisin de sens, sinon orthographe.
+  function scoreWord(g, h) {
+    if (VOIS[g] && VOIS[g][h]) return NEIGHBOUR;
+    if (Math.max(g.length, h.length) < 4) return 0;
+    var s = similarity(g, h);
+    return s >= NEAR_MIN ? s : 0;
+  }
+
+  function markNear(raw, lem) {
+    var n = 0;
+    spans.forEach(function (s) { s.classList.remove("fresh"); });
+    spans.forEach(function (s) {
+      if (!s.classList.contains("hid") || s.dataset.tied || state.titleLemmas.indexOf(s.dataset.lemma) >= 0) return;
+      var sc = scoreWord(lem, s.dataset.lemma);
+      if (sc <= 0) return;
+      if (sc > s.score) {
+        if (!(s.score > 0)) s.style.minWidth = s.offsetWidth + "px";
+        s.score = sc; s.guess = raw;
+        s.classList.add("near");
+        s.style.setProperty("--p", (0.3 + 0.55 * (sc - NEAR_MIN) / (1 - NEAR_MIN)).toFixed(2));
+        s.textContent = raw;
+      }
+      if (s.guess === raw) { s.classList.add("fresh"); n++; }
+    });
+    return n;
+  }
+
+  function addChip(n, text, found) {
+    var chips = document.getElementById("chips");
+    var chip = document.createElement("span");
+    chip.className = "chip" + (found ? " found" : "");
+    var b = document.createElement("b"); b.textContent = n;
+    chip.appendChild(b); chip.appendChild(document.createTextNode(" " + text));
+    chips.insertBefore(chip, chips.firstChild);
+    while (chips.children.length > 40) chips.removeChild(chips.lastChild);
+  }
+
+  function setLast(found, near) {
+    document.getElementById("last").textContent =
+      "🟩".repeat(Math.min(found, 12)) + "🟧".repeat(Math.min(near, 12)) + (found + near ? "" : "🟥");
+  }
+
+  function titleFound() {
+    return state.titleLemmas.length > 0 && state.titleLemmas.every(function (l) { return !state.left[l]; });
+  }
+
+  function stamp(text) {
+    var end = document.getElementById("end");
+    end.hidden = false;
+    end.textContent = text;
+  }
+
+  function finish(text) {
+    state.over = true;
+    document.querySelector(".game").classList.add("done");
+    stamp(text);
+    ["word", "go", "giveup"].forEach(function (id) { document.getElementById(id).disabled = true; });
+  }
+
+  // Distance de Damerau-Levenshtein (insertion, suppression, substitution, transposition).
+  function damerau(a, b) {
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 0; j <= b.length; j++) { d[0][j] = j; }
+    for (i = 1; i <= a.length; i++) {
+      for (j = 1; j <= b.length; j++) {
+        var c = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length];
+  }
+
+  // Tolérance aux fautes de frappe : 0 faute sous 5 lettres, 1 faute de 5 à 8, 2 fautes à partir de 9.
+  function typoTolerance(n) { return n < 5 ? 0 : (n < 9 ? 1 : 2); }
+
+  // Un mot inconnu de la page, proche d'un mot encore caché, est pris pour ce mot.
+  // Retourne { lemma, shown } ou null. En cas d'égalité entre deux lemmes, on ne devine pas.
+  function typoFix(raw) {
+    var t = raw.trim(), m = t.match(ELISION);
+    if (m) t = m[2];
+    var g = norm(t), tol = typoTolerance(g.length);
+    if (!tol) return null;
+    var best = null, bestD = tol + 1, tie = false;
+    spans.forEach(function (sp) {
+      if (!sp.classList.contains("hid") || sp.dataset.tied) return;
+      var h = norm(sp.dataset.orig);
+      if (Math.abs(h.length - g.length) > tol || h === g) return;
+      var dist = damerau(g, h);
+      if (dist > tol) return;
+      if (dist < bestD) { bestD = dist; best = { lemma: sp.dataset.lemma, shown: sp.dataset.orig }; tie = false; }
+      else if (dist === bestD && best && best.lemma !== sp.dataset.lemma) tie = true;
+    });
+    return best && !tie ? best : null;
+  }
+
+  // Un essai = un mot. Retourne { status, count, near, label }.
+  function tryWord(raw) {
+    var lem = guessLemma(raw), label = raw;
+    if (!lem) return { status: "empty", count: 0, near: 0 };
+    if (state.seen[lem]) return { status: "seen", count: 0, near: 0 };
+    if (state.left[lem] === undefined) {            // pas un mot de la page : faute de frappe ?
+      var fix = typoFix(raw);
+      if (fix) { state.seen[lem] = true; lem = fix.lemma; label = raw + " → " + fix.shown; }
+    }
+    if (state.seen[lem]) return { status: "seen", count: 0, near: 0 };
+    state.seen[lem] = true;
+    state.tries++;
+    var count = revealLemma(lem), near = 0;
+    if (count > 0) {
+      state.found += count;
+      state.left[lem] = 0;
+      spans.forEach(function (s) { s.classList.remove("fresh"); });
+    } else {
+      near = markNear(raw, lem);
+    }
+    addChip(state.tries, label, count > 0);
+    return { status: count > 0 ? "found" : "miss", count: count, near: near };
+  }
+
+  // Plusieurs mots d'un coup (« New York », « Etats-Unis ») : chacun est un essai.
+  function submit(raw) {
+    if (state.over) return "over";
+    var tokens = raw.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) || [];
+    if (!tokens.length) return "empty";
+    var found = 0, near = 0, status = "empty";
+    for (var i = 0; i < tokens.length && !state.over; i++) {
+      var r = tryWord(tokens[i]);
+      found += r.count; near += r.near;
+      if (r.status === "found" || status === "empty" || status === "seen") status = r.status;
+      if (r.count > 0 || r.near > 0 || r.status === "miss") { /* essai compté */ }
+      if (!state.won && titleFound()) {
+        // Victoire : le titre de la page est trouvé, toute la page apparaît.
+        state.won = true; revealAll(); finish("✦ " + state.tries + " ✦"); showGift();
+      }
+    }
+    setLast(found, near);
+    render();
+    return status;
+  }
+
+  function revealAll() {
+    spans.forEach(function (s) {
+      if (s.classList.contains("hid")) {
+        s.classList.remove("hid", "near", "fresh", "peek");
+        s.style.minWidth = ""; s.style.display = "";
+        s.textContent = s.dataset.orig;
+        s.classList.add("got");
+      }
+    });
+    state.found = state.hidden;
+    render();
+  }
+
+  // Cadeau : disponible en fin de page quand le titre est trouvé (pas après ✕).
+  function showGift() {
+    var c = PAGE.cadeau;
+    if (!c) return;
+    document.getElementById("giftKicker").textContent = c.surtitre || "";
+    var btn = document.getElementById("giftBtn");
+    btn.textContent = c.bouton || "🎁 Ouvrir mon cadeau";
+    document.getElementById("giftTitle").textContent = c.titre || "";
+    document.getElementById("giftMsg").textContent = c.message || "";
+    var bon = document.getElementById("giftBon");
+    if (c.bon && c.bon.lignes) {
+      document.getElementById("bonTitle").textContent = c.bon.titre || "Bon cadeau";
+      var dl = document.getElementById("bonList");
+      c.bon.lignes.forEach(function (l) {
+        var dt = document.createElement("dt"), dd = document.createElement("dd");
+        dt.textContent = l[0]; dd.textContent = l[1];
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      bon.hidden = false;
+    }
+    var a = document.getElementById("giftLink");
+    if (c.lien && /^https?:\/\//i.test(c.lien.url)) { a.href = c.lien.url; a.textContent = c.lien.texte || c.lien.url; a.hidden = false; }
+    document.getElementById("gift").hidden = false;
+    btn.onclick = function () {
+      btn.disabled = true;
+      document.getElementById("giftCard").hidden = false;
+      document.getElementById("giftCard").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    };
+    // Raccourci dans le tampon de victoire
+    var go = document.createElement("button");
+    go.type = "button"; go.className = "ghost to-gift"; go.textContent = "🎁 Mon cadeau ↓";
+    go.onclick = function () { document.getElementById("gift").scrollIntoView({ behavior: "smooth", block: "center" }); };
+    document.getElementById("end").appendChild(go);
+  }
+
+  function giveUp() {
+    if (state.over) return;
+    revealAll();
+    finish("✕");
+  }
+
+  function start(page) {
+    build(page);
+    document.getElementById("guessForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var input = document.getElementById("word");
+      var raw = input.value;
+      input.value = "";
+      if (raw.trim()) submit(raw);
+      input.focus();
+    });
+    document.getElementById("giveup").addEventListener("click", giveUp);
+    document.querySelector(".paper").addEventListener("click", function (e) {
+      var s = e.target.closest && e.target.closest(".w.hid");
+      if (!s || s.classList.contains("peek")) return;
+      s.style.minWidth = Math.max(s.offsetWidth, parseFloat(s.style.minWidth) || 0) + "px";
+      s.classList.add("peek");
+      s.textContent = s.dataset.orig.length;
+      setTimeout(function () { if (s.classList.contains("hid")) restoreBox(s); }, 2000);
+    });
+    document.getElementById("word").focus();
+  }
+
+  window.Pedantix = { norm: norm, stem: stem, lemmaFor: lemmaFor, guessLemma: guessLemma, showGift: showGift, similarity: similarity, damerau: damerau, typoFix: typoFix, submit: submit, scoreWord: scoreWord, state: state, giveUp: giveUp };
+
+  var src = new URLSearchParams(location.search).get("texte");
+  if (src) {
+    fetch(src).then(function (r) { return r.json(); }).then(start).catch(function () { start(PAGE); });
+  } else {
+    start(PAGE);
+  }
+})();
+</script>
+</body>
+</html>
